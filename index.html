@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>शुभविवाह सोहळा</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Marathi&family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#fff4dc,#ffe2c0,#fff8eb);color:#653018;font-family:'Hind',sans-serif;text-align:center}
+main{max-width:760px;margin:auto;padding:22px 16px 50px}.card{background:#fffaf0eF;border:2px solid #d69a43;border-radius:26px;padding:28px 18px;box-shadow:0 12px 35px #8b451322}
+h1,h2,.names{font-family:'Tiro Devanagari Marathi',serif;color:#9b3e19}.om{font-size:30px;color:#b77918}.eyebrow{color:#a35a21;font-weight:700;letter-spacing:1px}
+.names{font-size:clamp(25px,6vw,42px);line-height:1.6;margin:12px 0}.photo-row{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:20px 0}.photo{width:145px;height:170px;object-fit:cover;border-radius:80px 80px 18px 18px;border:4px solid #d7a34e;background:#f8e4c2}.details{line-height:1.9;font-size:18px}.pill{display:inline-block;background:#fff0d3;border:1px solid #d9a04b;border-radius:30px;padding:8px 18px;margin:7px}.count{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:18px 0}.count div{background:#8e3e1b;color:white;border-radius:12px;padding:10px;min-width:68px}.count b{display:block;font-size:24px}.btn{display:inline-block;background:#8e3e1b;color:white;text-decoration:none;border:0;border-radius:25px;padding:12px 20px;margin:7px;font:600 16px 'Hind';cursor:pointer}.music{margin:15px auto;max-width:100%}footer{margin-top:22px;color:#81512f;font-size:14px}
+@media(max-width:480px){.card{padding:22px 12px}.details{font-size:16px}.photo{width:120px;height:145px}}
+</style>
+</head>
+<body><main><div class="card">
+<div class="om">॥ श्री गणेशाय नमः ॥</div><p class="eyebrow" id="topline">मंगल परिणय सोहळा</p>
+<h1 id="heading">सस्नेह निमंत्रण</h1>
+<p id="intro">आपण सहकुटुंब उपस्थित राहून वधू-वरांना शुभाशीर्वाद द्यावेत, ही नम्र विनंती.</p>
+<div class="photo-row"><img class="photo" id="bridePhoto" alt="वधूचा फोटो" hidden><img class="photo" id="groomPhoto" alt="वराचा फोटो" hidden></div>
+<div class="names"><span id="bride">चि.सौ.का. आश्विनी</span><br>॥ शुभविवाह ॥<br><span id="groom">चि. आण्णासाहेब</span></div>
+<p id="family" class="details"></p>
+<div class="pill" id="dateText">९ डिसेंबर २०२६</div><div class="pill" id="timeText">दुपारी १२:३० वा.</div>
+<h2>शुभमुहूर्त</h2><div class="count" id="countdown"></div>
+<p class="details"><b>विवाहस्थळ</b><br><span id="venue">आशिव</span><br><span id="address">मु.पो. आशिव, ता. औसा, जि. लातूर</span></p>
+<p id="hosts" class="details"></p><p id="otherEvent" class="details"></p>
+<a class="btn" id="mapBtn" target="_blank" rel="noopener">नकाशावर स्थळ पहा</a>
+<button class="btn" id="shareBtn">पत्रिका शेअर करा</button>
+<div id="musicWrap" hidden><audio id="music" class="music" controls loop></audio></div>
+<footer id="footer">आपली उपस्थिती हीच आमच्यासाठी आनंदाची भेट!</footer>
+</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script>
+<script>
+const fallback={bride:"चि.सौ.का. आश्विनी",groom:"चि. आण्णासाहेब",intro:"आपण सहकुटुंब उपस्थित राहून वधू-वरांना शुभाशीर्वाद द्यावेत, ही नम्र विनंती.",brideFamily:"वधूपक्ष: श्री. खंडोजी भोसले",groomFamily:"वरपक्ष: श्री. व सौ. सिंधू भास्कर कदम",date:"2026-12-09",time:"दुपारी १२:३० वा.",venue:"आशिव",address:"मु.पो. आशिव, ता. औसा, जि. लातूर",mapUrl:"https://maps.app.goo.gl/S9h6z1faX9vshyoW9",hosts:"श्री. भास्कर बाबुराव कदम • सौ. सिंधू भास्कर कदम • श्री. पद्माकर भास्कर कदम • सौ. ऐश्वर्या पद्माकर कदम",otherEvent:"७ डिसेंबर २०२६ • स्वगृही आशिव, ता. औसा, जि. लातूर",footer:"आपली उपस्थिती हीच आमच्यासाठी आनंदाची भेट!",bridePhoto:"",groomPhoto:"",musicUrl:""};
+function set(id,v){if(v!==undefined&&v!==null)document.getElementById(id).textContent=v}
+function countdown(date){const target=new Date(date+"T12:30:00+05:30");function tick(){let d=target-new Date();let el=document.getElementById("countdown");if(d<=0){el.textContent="शुभविवाह सोहळा सुरू झाला आहे!";return}let days=Math.floor(d/86400000),hours=Math.floor(d/3600000)%24,mins=Math.floor(d/60000)%60,secs=Math.floor(d/1000)%60;el.innerHTML=`<div><b>${days}</b>दिवस</div><div><b>${hours}</b>तास</div><div><b>${mins}</b>मिनिटे</div><div><b>${secs}</b>सेकंद</div>`}tick();setInterval(tick,1000)}
+function render(c){set("bride",c.bride);set("groom",c.groom);set("intro",c.intro);set("family",[c.brideFamily,c.groomFamily].filter(Boolean).join("\n"));document.getElementById("family").style.whiteSpace="pre-line";set("dateText",c.date);set("timeText",c.time);set("venue",c.venue);set("address",c.address);set("hosts",c.hosts);set("otherEvent",c.otherEvent);set("footer",c.footer);let m=document.getElementById("mapBtn");m.href=c.mapUrl||"#";for(const [id,url] of [["bridePhoto",c.bridePhoto],["groomPhoto",c.groomPhoto]]){let e=document.getElementById(id);if(url){e.src=url;e.hidden=false}else e.hidden=true}if(c.musicUrl){let a=document.getElementById("music");a.src=c.musicUrl;document.getElementById("musicWrap").hidden=false}countdown(c.date)}
+document.getElementById("shareBtn").onclick=()=>{if(navigator.share)navigator.share({title:"विवाह निमंत्रण",text:"आमच्या विवाह सोहळ्यास सहकुटुंब उपस्थित राहावे.",url:location.href});else navigator.clipboard.writeText(location.href).then(()=>alert("पत्रिकेची लिंक कॉपी झाली."))};
+(async()=>{let c=fallback;if(window.PATRIKA_CONFIG?.url&&window.PATRIKA_CONFIG?.anonKey){const sb=window.supabase.createClient(PATRIKA_CONFIG.url,PATRIKA_CONFIG.anonKey);const {data}=await sb.from("invitation").select("content").eq("id",1).maybeSingle();if(data?.content)c={...fallback,...data.content}}render(c)})();
+</script></body></html>

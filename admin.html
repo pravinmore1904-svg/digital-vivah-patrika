@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="mr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>पत्रिका Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>body{font-family:Hind,sans-serif;background:#f7f0e5;color:#49301f;margin:0;padding:18px}.wrap{max-width:760px;margin:auto;background:white;padding:22px;border-radius:18px;box-shadow:0 8px 30px #0001}h1{color:#8e3e1b}label{display:block;font-weight:600;margin-top:12px}input,textarea{width:100%;padding:11px;border:1px solid #cdb99f;border-radius:8px;font:16px Hind;box-sizing:border-box}textarea{min-height:68px}.btn{background:#8e3e1b;color:white;border:0;padding:11px 18px;border-radius:22px;margin:12px 5px 5px 0;font:600 15px Hind;cursor:pointer}.muted{color:#725d4b;font-size:14px}.hidden{display:none}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.grid{grid-template-columns:1fr}}</style></head>
+<body><div class="wrap"><h1>🔐 विवाहपत्रिका Admin Panel</h1><p class="muted">हा विभाग फक्त अधिकृत प्रशासकासाठी आहे. सार्वजनिक नोंदणी उपलब्ध नाही.</p>
+<section id="login"><label>Admin Email</label><input id="email" type="email" autocomplete="username"><label>पासवर्ड</label><input id="password" type="password" autocomplete="current-password"><button class="btn" id="loginBtn">Login करा</button><p id="loginMsg" class="muted"></p></section>
+<section id="editor" class="hidden"><p>Login यशस्वी. खालील माहिती बदलून Save करा.</p>
+<div class="grid">
+<div><label>वधूचे नाव</label><input id="bride"></div><div><label>वराचे नाव</label><input id="groom"></div>
+<div><label>वधूपक्ष माहिती</label><input id="brideFamily"></div><div><label>वरपक्ष माहिती</label><input id="groomFamily"></div>
+<div><label>विवाह दिनांक (YYYY-MM-DD)</label><input id="date" type="date"></div><div><label>मुहूर्त / वेळ</label><input id="time"></div>
+<div><label>विवाहस्थळ</label><input id="venue"></div><div><label>नकाशा लिंक</label><input id="mapUrl"></div></div>
+<label>पूर्ण पत्ता</label><input id="address"><label>निमंत्रण संदेश</label><textarea id="intro"></textarea><label>निमंत्रक / परिवारातील नावे</label><textarea id="hosts"></textarea><label>इतर कार्यक्रमाची माहिती</label><textarea id="otherEvent"></textarea><label>शेवटचा संदेश</label><input id="footer">
+<div class="grid"><div><label>वधूचा फोटो अपलोड</label><input id="brideFile" type="file" accept="image/*"></div><div><label>वराचा फोटो अपलोड</label><input id="groomFile" type="file" accept="image/*"></div></div>
+<label>पार्श्वसंगीत अपलोड</label><input id="musicFile" type="file" accept="audio/*">
+<button class="btn" id="saveBtn">माहिती Save करा</button><button class="btn" id="logoutBtn">Logout</button><p id="status" class="muted"></p></section>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script>
+<script>
+const $=id=>document.getElementById(id);let sb,content={};
+const fields=["bride","groom","brideFamily","groomFamily","date","time","venue","mapUrl","address","intro","hosts","otherEvent","footer"];
+function msg(t){$("status").textContent=t}
+async function load(){let {data,error}=await sb.from("invitation").select("content").eq("id",1).maybeSingle();if(error){msg(error.message);return}content=data?.content||{};fields.forEach(k=>$(k).value=content[k]||"")}
+$("loginBtn").onclick=async()=>{if(!window.PATRIKA_CONFIG?.url||!window.PATRIKA_CONFIG?.anonKey){$("loginMsg").textContent="config.js मध्ये Supabase URL आणि anon key भरा.";return}sb=window.supabase.createClient(PATRIKA_CONFIG.url,PATRIKA_CONFIG.anonKey);let {error}=await sb.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error){$("loginMsg").textContent="Login अयशस्वी: "+error.message;return}$("login").classList.add("hidden");$("editor").classList.remove("hidden");await load()};
+async function upload(id,key,folder){let f=$(id).files[0];if(!f)return content[key]||"";let ext=(f.name.split(".").pop()||"bin").replace(/[^a-z0-9]/gi,"");let path=folder+"/"+Date.now()+"."+ext;let {error}=await sb.storage.from("patrika-assets").upload(path,f,{upsert:false,contentType:f.type});if(error)throw error;let {data}=sb.storage.from("patrika-assets").getPublicUrl(path);return data.publicUrl}
+$("saveBtn").onclick=async()=>{try{msg("अपलोड व सेव्ह सुरू आहे...");for(const k of fields)content[k]=$(k).value;content.bridePhoto=await upload("brideFile","bridePhoto","photos");content.groomPhoto=await upload("groomFile","groomPhoto","photos");content.musicUrl=await upload("musicFile","musicUrl","music");let {error}=await sb.from("invitation").upsert({id:1,content,updated_at:new Date().toISOString()});if(error)throw error;msg("माहिती यशस्वीरीत्या सेव्ह झाली. सार्वजनिक पत्रिका उघडून तपासा.")}catch(e){msg("त्रुटी: "+e.message)}};
+$("logoutBtn").onclick=async()=>{await sb.auth.signOut();location.reload()};
+</script></body></html>
